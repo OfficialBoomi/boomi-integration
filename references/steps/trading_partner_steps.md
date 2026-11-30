@@ -182,6 +182,8 @@ For X12, which path an invalid inbound document takes — and whether the execut
 
 A parse failure does not stop other documents in the same execution — valid documents still complete down the Documents path even though the execution reports ERROR.
 
+**Is Valid Message?** Documents that validate with errors still arrive on Documents. Check the document property `Is Valid Message?` (`tradingpartnerconnector.x12.transactionset.isvalid`) before processing them downstream. Under Acknowledge Functional Groups (`acknowledgementoption="ackfuncitem"`) it is false for every transaction set in a group that contains an invalid one. Under Acknowledge Transaction Sets (`acktranitem`) it is false only for the invalid set. EDIFACT has no equivalent property; set the document type's Invalid Inbound Document Routing to Errors path instead.
+
 ## Component Dependencies
 
 - **Trading Partner component(s)** — referenced by `partnerId` in `TradingPartner` child elements

@@ -134,6 +134,7 @@ Default to local `references/` — curated for this skill. Beyond it, don't answ
 │   │   ├── rest_connector_operation_component.md # Use when: defining REST operations - HTTP methods, resource paths, headers, query parameters, request/response profiles
 │   │   ├── openapi_connection_component.md   # connectorType: "officialboomi-X3979C-opena2-prod". Use when: creating OpenAPI connector connections - spec location (`spec`), base server URL, authentication (NONE/API_KEY/BASIC), API-key location, connection pooling
 │   │   ├── openapi_connector_operation_component.md # Use when: defining OpenAPI operations from an OpenAPI 3.0+ spec (hand-authored or imported) - HTTP method, endpoint path, request/response JSON profiles, path/query/header parameters via cookie metadata + base64-keyed Dynamic Operation Properties
+│   │   ├── certificate_component.md          # types: "certificate", "certificate.pgp". Use when: referencing X.509/PGP certificates by component ID (mutual TLS on connections, PGP steps, PGP environment extensions), checking certificate expiry, or about to push a pulled certificate (never)
 │   │   ├── http_client_component.md          # connectorType: "http". Use when: working with existing HTTP Client assets, or when the user explicitly requests HTTP Client. Never select HTTP over REST on agent judgment alone
 │   │   ├── database_connection_component.md      # subType: "database" — Database (Legacy). Use when: creating Database (Legacy) connections - host/port/dbname, driver type, connection pooling, write-SQL-to-file. NOT Database V2.
 │   │   ├── databasev2_connection_component.md    # connectorType: "officialboomi-X3979C-dbv2da-prod". Use when: creating database connections - JDBC URLs, drivers, credentials, connection management
@@ -191,7 +192,7 @@ Default to local `references/` — curated for this skill. Beyond it, don't answ
 │   │   ├── message_step.md      # Template engines for generating content. Use when: building payloads, creating test data, clearing documents
 │   │   ├── map_step.md          # Data transformation between profiles. Use when: transforming existing structured data between different schemas
 │   │   ├── set_properties_step.md # Variable creation (DDPs/DPPs). Use when: extracting values for later use, building dynamic paths, managing state, setting arbitrary variables
-│   │   ├── data_process_step.md # Document manipulation and custom scripting. Use when: transforming data Maps can't handle, splitting/combining documents, encoding/compression, custom scripted logic, XSLT transformations
+│   │   ├── data_process_step.md # Document manipulation and custom scripting. Use when: PGP encrypting/decrypting/signing documents, transforming data Maps can't handle, splitting/combining documents, encoding/compression, custom scripted logic, XSLT transformations
 │   │   ├── data_process_custom_scripting.md # Use when: writing Groovy (1.5/2.4) or JavaScript in Data Process steps, either inline or referencing a reusable Process Script component - development philosophy, dataContext patterns, property management, language tokens, critical rules
 │   │   ├── decision_step.md     # Conditional routing based on comparisons. Use when: implementing if/then logic, routing based on property values or field comparisons
 │   │   ├── route_step.md        # Multi-path conditional routing. Use when: routing documents to 3+ paths based on a value (switch/case), replacing chained decision steps
@@ -213,7 +214,7 @@ Default to local `references/` — curated for this skill. Beyond it, don't answ
 │   │   └── shape_notes.md       # Canvas annotations visible in GUI, one per shape, ~300 character hard limit each (count them, do not eyeball). Use when: user explicitly requests adding documentation notes to process shapes
 │   │
 │   └── platform_entities/       # Platform service configuration and management
-│       ├── edi_b2b.md           # B2B/EDI architecture, trading partner concepts, supported standards, acknowledgment flows, transaction pair dependencies, X12↔EDIFACT equivalence, validation, communication connectors. Use when: orienting on B2B/EDI concepts before building trading partner components or processes
+│       ├── edi_b2b.md           # B2B/EDI architecture, trading partner concepts, supported standards, acknowledgment flows, transaction pair dependencies, X12↔EDIFACT equivalence, validation, translate-vs-correct rule, communication connectors. Use when: orienting on B2B/EDI concepts before building trading partner components or processes; asked to fix, patch, default, or override partner EDI data; designing EDI rejections; EDI audit or record-retention questions
 │       ├── event_streams.md     # Topics, subscriptions, dead-letter queues, and GraphQL entity management
 │       ├── boomi_for_sap.md     # Boomi for SAP architecture, scope boundaries, JSON-formatted SAP integration via Core module
 │       ├── flow.md              # Boomi Flow integration: FSS deployment workflow, Flow Service components, multi-platform development (build Integration first, then Flow)
@@ -235,6 +236,7 @@ Default to local `references/` — curated for this skill. Beyond it, don't answ
     ├── boomi-wss-test.sh        # Test WSS listener endpoints via shared web server
     ├── boomi-shared-server-info.sh # Fetch atom apiType, url, minAuth — run before authoring any listener
     ├── boomi-execution-query.sh # Query execution records and download logs for any process type
+    ├── boomi-cert-expiry.sh    # List X.509 certificates deployed to runtimes that expire within N days
     ├── boomi-profile-inspect.py # Extract field metadata from large profiles (Python stdlib only)
     ├── boomi-undeploy.sh        # Remove deployments from runtime environment
     ├── boomi-version-history.sh # List component version history (versions, dates, branch, current status)
@@ -400,6 +402,9 @@ Specialized tools handle the development lifecycle. All tools are bash scripts (
 
 - `boomi-shared-server-info.sh` - Fetch atom `apiType`, default-port `url`/`auth`, and atom-wide `minAuth` from `SharedServerInformation` (run before authoring any WSS listener or API Service Component)
     - Optional: `<atom-id>` (positional, defaults to `$BOOMI_TEST_ATOM_ID`)
+
+- `boomi-cert-expiry.sh [--days N]` - List deployed X.509 certificates expiring within N days (default 30)
+    - Optional: `--days N` (default 30; includes already-expired)
 
 - `boomi-execution-query.sh` - Query execution records and download logs for any process type
     - Optional: `--process-id`, `--status`, `--since`, `--limit` (default 3)

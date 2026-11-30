@@ -82,6 +82,7 @@ if [[ ! -f "$FILE_PATH" ]]; then
 fi
 
 assert_no_password_token "$FILE_PATH" "$ALLOW_PASSWORD_TOKEN"
+assert_not_certificate "$FILE_PATH"
 
 COMPONENT_NAME="$(basename "$FILE_PATH" .xml)"
 

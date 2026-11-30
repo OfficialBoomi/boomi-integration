@@ -53,7 +53,7 @@ The platform stores exactly what is pushed and does not auto-complete missing se
 
 ## Connection Overrides
 
-Each connection is listed by component ID. **Every `<field>` must carry the connector-specific `xpath` attribute that binds the override onto the underlying connection attribute.** A field without its `xpath` is *declared but inert*: it shows as overrideable in the GUI and the extensions GET (`boomi-extensions.sh get`) reports it with `useDefault=false` and the set value, but at request time the extension value is silently ignored and the connector uses the connection component's baked-in default. There is no deploy error and no execution error — only the wrong value is used. See references/guides/boomi_error_reference.md Issue #31.
+Each connection is listed by component ID. **HTTP Client fields must carry the connector-specific `xpath` attribute that binds the override onto the underlying connection attribute.** An HTTP Client field without its `xpath` is *declared but inert*: it shows as overrideable in the GUI and the extensions GET (`boomi-extensions.sh get`) reports it with `useDefault=false` and the set value, but at request time the extension value is silently ignored and the connector uses the connection component's baked-in default. There is no deploy error and no execution error — only the wrong value is used. See references/guides/boomi_error_reference.md Issue #31.
 
 ```xml
 <Connections>
@@ -67,20 +67,21 @@ Each connection is listed by component ID. **Every `<field>` must carry the conn
 - `field id` = the field identifier from the connection's configuration
 - `label` = human-readable name shown in the Boomi GUI extensions tab
 - `overrideable="true"` = configurable per-environment; `overrideable="false"` = listed but fixed
-- `xpath` = the binding from the field to the connection XML attribute it overrides. Required on every field; a missing or wrong `xpath` leaves the override inert.
+- `xpath` = the binding from the field to the connection XML attribute it overrides. Required on HTTP Client fields. REST Client and Mail (IMAP) (`mailsdk`) fields apply without it. For other connectors, keep the `xpath` the platform writes.
+- `dataType` is not accepted on `<field>`: the Component API rejects it (HTTP 400 `cvc-complex-type.3.2.2`). A block pulled after a GUI save may carry it; remove it before pushing.
 
 Known `xpath` values — for any other connector, obtain the block as described below rather than inferring the pattern:
 
 | Connector | Field | `xpath` |
 |---|---|---|
 | HTTP Client | `url` | `HttpSettings/@url` |
-| REST Client | any field, incl. `password` | `GenericConnectionConfig/field[@id='<fieldId>']/@value` |
+| REST Client | any field, incl. `password` | `GenericConnectionConfig/field[@id='<fieldId>']/@value` (optional; the platform writes it) |
 
-**Emit the complete canonical `<ConnectionOverride>` block for the connector type — not a hand-picked subset.** The platform generates the block with every field enumerated, each carrying its own `xpath`, and uses `overrideable` to toggle which ones are configurable. The reliable way to obtain it is to configure the override once in the platform GUI and pull the process component back: the pulled `<bns:processOverrides>` holds the full field list with correct xpaths. Reuse that block and set `overrideable="true"` on the fields you want configurable. Hand-authoring a subset is the common source of missing-`xpath` inert overrides.
+**Emit the complete canonical `<ConnectionOverride>` block for the connector type — not a hand-picked subset.** The platform generates the block with every field enumerated, keeping each `xpath` it writes, and uses `overrideable` to toggle which ones are configurable. The reliable way to obtain it is to configure the override once in the platform GUI and pull the process component back: the pulled `<bns:processOverrides>` holds the full field list with correct xpaths. Reuse that block and set `overrideable="true"` on the fields you want configurable. For HTTP Client, hand-authoring a subset is the common source of missing-`xpath` inert overrides.
 
 ## Operation Overrides
 
-Same pattern as connections: reference by operation component ID, and **every listed `<field>` must carry its operation-specific `xpath`** — the same inert-override rule applies (a field without `xpath` is silently ignored at request time). Emit the platform-generated block for the operation type rather than a hand-authored subset; obtain the correct `xpath` values from the pulled component as described under Connection Overrides.
+Same structure as connections: reference by operation component ID, and **every listed `<field>` must carry its operation-specific `xpath`**; a field without `xpath` is silently ignored at request time. Emit the platform-generated block for the operation type rather than a hand-authored subset; obtain the correct `xpath` values from the pulled component as described under Connection Overrides.
 
 ```xml
 <Operations>

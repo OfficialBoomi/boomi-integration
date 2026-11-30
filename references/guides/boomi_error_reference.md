@@ -52,7 +52,7 @@ A comprehensive guide to Boomi error patterns, silent failures, and issues that 
 | White screen opening SF operation in GUI | #28 (SF Operation Missing Sorts Element) |
 | Push rejected — "locked by another user" | #29 (Component Locking) |
 | Groovy compile error in ProcessLog after clean push/deploy | #30 (Groovy Runtime Compilation) |
-| Connection override ignored / prod uses wrong host despite useDefault=false | #31 (Inert Override Missing xpath) |
+| Connection override ignored / prod uses wrong host despite useDefault=false | #31 (Inert Override Missing xpath, HTTP Client) |
 | Agent step: execution COMPLETE but the agent did nothing | #32 (Agent Step In-Band Errors) |
 | Try/Catch never fires on a failing Agent step | #32 (Agent Step In-Band Errors) |
 | Agent response empty after SSE extraction | #32 (Agent Step In-Band Errors) |
@@ -131,7 +131,7 @@ A comprehensive guide to Boomi error patterns, silent failures, and issues that 
 | 28 | SF Operation Missing Sorts Element | High | GUI white screen opening the operation editor |
 | 29 | Component Locking Blocks All API Updates | Medium | Push fails - HTTP 400 component locked |
 | 30 | Groovy Runtime Compilation | Medium | Runtime error - surfaced only in ProcessLog |
-| 31 | Connection-Override Field Missing xpath | High | Silent - override ignored, baked-in default used |
+| 31 | Connection-Override Field Missing xpath (HTTP Client) | High | Silent - override ignored, baked-in default used |
 | 32 | Agent Step Errors Return In-Band | High | Silent - COMPLETE on failure, Try/Catch never fires |
 | 33 | Disk V2 Directory Outside `work/` on Cloud Runtimes | High | Runtime error - FilePermission denial, clean push and deploy |
 | 34 | Split Documents Preserves Parent Wrapper | High | Silent in Set Properties/Route - ERROR in Map |
@@ -1819,14 +1819,15 @@ After any change to a `<dataprocessscript>` body, execute the process, then veri
 
 ---
 
-## Issue #31: Connection-Override Field Missing `xpath` Is Silently Inert
+## Issue #31: Connection-Override Field Missing `xpath` Is Silently Inert (HTTP Client)
 
-**Frequency:** High (any hand-authored or round-tripped `<bns:processOverrides>` connection override)
+**Scope:** HTTP Client. REST Client and Mail (IMAP) (`mailsdk`) connection fields apply without `xpath`.
+**Frequency:** High (any hand-authored or round-tripped `<bns:processOverrides>` HTTP Client connection override)
 **Detection:** Silent — no deploy error, no execution error; the connector simply uses the wrong value
 
 ### The Problem
 
-A connection-override `<field>` declared `overrideable="true"` but missing its connector-specific `xpath` attribute is *declared but inert*. The `xpath` is the binding that injects the environment-extension value onto the target attribute in the connection XML; without it the value is never applied.
+An HTTP Client connection-override `<field>` declared `overrideable="true"` but missing its `xpath` attribute is *declared but inert*. The `xpath` is the binding that injects the environment-extension value onto the target attribute in the connection XML; without it the value is never applied.
 
 The defect is dangerous because everything *looks* configured:
 - The field shows as overrideable in the Boomi GUI extensions tab.
@@ -1853,7 +1854,7 @@ At request time, the connector silently falls back to the connection component's
 <!-- The URL extension value is injected into HttpSettings/@url at runtime -->
 ```
 
-Emit the complete canonical `<ConnectionOverride>` block the platform generates for the connector type — every field enumerated, each with its own `xpath` — rather than a hand-picked subset. See references/components/process_extensions.md § Connection Overrides for how to obtain it.
+Emit the complete canonical `<ConnectionOverride>` block the platform generates for the connector type — every field enumerated, keeping each `xpath` the platform wrote — rather than a hand-picked subset. See references/components/process_extensions.md § Connection Overrides for how to obtain it.
 
 ### Detection
 
@@ -1863,7 +1864,7 @@ Flag any self-closing overrideable `<field>` that has no `xpath`:
 grep -oE '<field id="[^"]*" label="[^"]*" overrideable="true"/>' process.xml
 ```
 
-Any match is a declared-but-inert override (a correctly bound field ends with `xpath="..."/>`, not `overrideable="true"/>`).
+Inside an HTTP Client `<ConnectionOverride>`, any match is a declared-but-inert override (a correctly bound field ends with `xpath="..."/>`, not `overrideable="true"/>`). Matches inside REST Client or Mail (IMAP) (`mailsdk`) blocks are not defects.
 
 ### Related
 

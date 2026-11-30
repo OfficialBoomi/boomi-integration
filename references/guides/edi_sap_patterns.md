@@ -90,7 +90,7 @@ Mapping cardinality to Boomi EDI profile structure:
 Custom SAP installations add client-specific segments with a `Z` prefix. Integration guidance:
 
 - Do not assume Z-segments exist on the target SAP system — they are installation-specific
-- Use conditional mapping with defaults when sourcing from Z-segment fields that may not exist
+- Use conditional mapping with defaults when sourcing from Z-segment fields that may not exist — for non-business fields only (see `platform_entities/edi_b2b.md` § Translate, Don't Correct)
 - For inbound IDoc processing, Z-segment data may not be round-trippable to a different SAP system
 - When designing a new interface, confirm which Z-segments are in scope with the SAP team before building profiles
 - Document Z-segment assumptions in component descriptions so future maintainers understand the dependency

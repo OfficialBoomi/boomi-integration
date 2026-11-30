@@ -33,6 +33,7 @@ Specialized bash tools handle different aspects of the development lifecycle. Al
 - **boomi-schedule.sh**: Get, set, and enable/disable run schedules for a deployed process
 - **boomi-test-execute.sh**: Trigger process execution via platform API and return execution ID
 - **boomi-wss-test.sh**: Test WSS listener endpoints directly via the shared web server
+- **boomi-cert-expiry.sh**: List X.509 certificates deployed to runtimes that expire within N days (`--days N`, default 30, includes already-expired). Read-only; returns certificate component ID, name, runtime, environment, location and expiry date. PGP certificates and certificates not deployed to a runtime are not returned.
 - **boomi-execution-query.sh**: Query execution records and download logs for any process type (including WSS listeners, manually executed processes, scheduled processes). `--logs` also requires `unzip`, since logs arrive as a zip archive; it exits non-zero with a diagnostic when `unzip` is absent or the log cannot be extracted, rather than reporting an empty log.
 
 **Branch & Merge** (only for accounts with Branch & Merge enabled):
@@ -335,7 +336,7 @@ Opt-in JSONL log of script-level operations (component pulls, pushes, deployment
 - Do not attempt to encrypt or re-encrypt values programmatically — this will produce broken credentials
 - Do not copy an encrypted value from one component into a different component — a transplanted ciphertext can push cleanly but fail to decrypt when the process executes (surfacing as an auth failure with no other symptom). To credential a new component, have the user set the value in the GUI on that component, then pull it
 
-**Password fields are write-only**: a pulled `type="password"` value is a platform token, not the password, and writing it back silently breaks the credential — never re-push a pulled connection that has one. `boomi-component-create.sh` and `boomi-component-push.sh` refuse a pushed token for **REST Client components only** (`--allow-password-token` overrides); a custom SDK connector connection carrying the same token pushes unchallenged, so the rule is yours to enforce there. Read `references/guides/boomi_error_reference.md` Issue #39 before writing either.
+**Password fields are write-only**: a pulled `type="password"` value is a platform token, not the password, and writing it back silently breaks the credential — never re-push a pulled connection that has one. `boomi-component-create.sh` and `boomi-component-push.sh` refuse a pushed token for **REST Client components only** (`--allow-password-token` overrides); a custom SDK connector connection carrying the same token pushes unchallenged, so the rule is yours to enforce there. Both scripts also refuse `type="certificate"` and `type="certificate.pgp"` components outright (no override): certificates are created in the GUI, and a pulled one holds placeholder key data. See `references/components/certificate_component.md`. Read `references/guides/boomi_error_reference.md` Issue #39 before writing either.
 
 **Process property passwords**: Prefer leaving `defaultValue` empty for `type="password"` fields and supplying real values via Environment Extensions. If a pulled component has a non-empty password `defaultValue`, let the user know — they may want to migrate to Environment Extensions.
 

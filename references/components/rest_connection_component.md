@@ -98,7 +98,7 @@ Preferred when a connection needs ongoing API edits: the component keeps an empt
 <field id="password" label="Password" overrideable="true"
        xpath="GenericConnectionConfig/field[@id='password']/@value"/>
 ```
-An extension value outranks the component's own. See `references/components/process_extensions.md` for the full override structure, the inert-`xpath` hazard, and CLI usage.
+An extension value outranks the component's own. See `references/components/process_extensions.md` for the full override structure and CLI usage.
 
 **Converting a connection that already has a working password — order matters,** since the `value=""` push that makes the XML pushable also clears the stored secret:
 
@@ -199,6 +199,15 @@ Include these as empty to prevent validation issues:
 <field id="publicCertificate" type="publiccertificate"/>
 <field id="maxTotal" type="integer" value=""/>
 <field id="idleTimeout" type="integer" value=""/>
+```
+
+## Certificates
+
+`privateCertificate` (client certificate for mutual TLS) and `publicCertificate` (trusted server certificate for a self-signed server) take a certificate component ID in `value`. See `certificate_component.md`.
+
+```xml
+<field id="privateCertificate" type="privatecertificate" value="{PRIVATE_CERT_ID}"/>
+<field id="publicCertificate" type="publiccertificate" value="{PUBLIC_CERT_ID}"/>
 ```
 
 ## URL Configuration Notes

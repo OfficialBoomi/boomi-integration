@@ -120,7 +120,8 @@ A write op carries `requestProfile` + `requestProfileType="xml"` and `responsePr
 
 - `customOperationType="queryGoldenRecords"`, `operationType="QUERY"`.
 - Returns a filtered list of active golden records.
-- Requires a `responseProfile` **and** an output cookie that Get Golden Record does not. Omitting the cookie deploys, then fails at execution with `argument "content" is null`.
+- Requires an output cookie, which Get Golden Record does not. Omitting the cookie deploys, then fails at execution with `argument "content" is null`. A `responseProfile` is not required to execute.
+- Emits **one document per golden record**, not one document holding all records. Each document is a `<Record recordId createdDate updatedDate recordTitle>` root with the selected fields under `<Fields><{model}>`. This is not the Repository API's `<RecordQueryResponse>` shape — build the response profile and map from `<Record>`.
 - `<field id="includeSourceLinks" type="boolean">` and `<field id="maxRecords" type="integer">` tune the query.
 - `<FieldList>` here uses uppercase `type` values (`STRING`, `INTEGER`, `SPECIAL_DATE`, `SPECIAL`, `SOURCE_LINK`); model attribute fields appear as `@createdDate`, `@updatedDate`, `@recordIds`, etc.
 

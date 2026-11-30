@@ -65,6 +65,8 @@ Root is `<HttpSettings>`. All five sub-blocks (`AuthSettings`, `OAuthSettings`, 
 </HttpSettings>
 ```
 
+Mutual TLS and self-signed servers: `clientauth="true"` with `clientsslalias` = a private X.509 certificate component ID presents a client certificate. `trustServerCert="true"` requires `trustedcertalias` = a public X.509 certificate component ID; left empty, the run fails with `No component with id null`. See `certificate_component.md`.
+
 Optional `<HttpSettings>` attributes (omitted when unset): `connectTimeout`, `readTimeout` (milliseconds; `0` = infinite), `cookieScope` (`GLOBAL|CONNECTOR_SHAPE|IGNORED`; default `GLOBAL`).
 
 | `authenticationType` | GUI label | Auth block |

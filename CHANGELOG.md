@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.112
+
+- Add certificate component reference material
+- Add boomi-cert-expiry.sh
+- Refuse certificate components in boomi-component-create.sh and boomi-component-push.sh
+
+
+## 1.0.111
+
+- Document year-offset date arithmetic via User-Defined Function, including 29 February behavior
+
+
+## 1.0.110
+
+- Fix Data Hub Query Golden Records reference: responseProfile not required; add output shape
+- Document flat file profile header row emitted once per output document
+
+
+## 1.0.109
+
+- Scope connection override `xpath` requirement to HTTP Client; document `dataType` rejection
+
+
+## 1.0.108
+
+- Add EDI "Translate, Don't Correct" rule to edi_b2b.md, with cautions on business-value changes in maps and scripts
+- Fix X12↔EDIFACT acknowledgment equivalence (997/TA1↔CONTRL, 824↔APERAK)
+
+
 ## 1.0.107
 
 - boomi-deploy.sh prints packaged component count and ids

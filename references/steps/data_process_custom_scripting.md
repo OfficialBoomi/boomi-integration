@@ -23,6 +23,8 @@ Custom Scripting is one of the Data Process step's processing steps (Process Typ
 - Parsing truly unstructured data that no profile can model
 - Document manipulation that no Data Process type supports
 
+**On EDI documents,** a script may reformat values but must not change business values (amounts, quantities, prices, parties, item/PO numbers). See `platform_entities/edi_b2b.md` § Translate, Don't Correct.
+
 **Groovy is sandboxed.** Scripts cannot make external network calls (HTTP, HTTPS, sockets). For any external communication, use a connector step (REST, HTTP, etc.). Groovy is strictly for in-process data manipulation: parsing, transforming, property management.
 
 **Scripts cannot reference other Boomi components** such as connections, profiles, or maps — they operate only on the raw document streams and properties exposed through `dataContext`. To use those components, build them as their own steps in the process.

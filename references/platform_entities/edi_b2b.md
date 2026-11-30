@@ -10,6 +10,7 @@
 - Document Processing Paths
 - Instance Identifiers
 - Validation Architecture
+- Translate, Don't Correct
 - B2B Communication Connectors
 - EDIFACT and X12 Envelope Layers
 - EDIFACT Connector Record API Fields
@@ -229,6 +230,35 @@ Optional validation before transmission:
 - Message level (EDIFACT/ODETTE)
 - Transmission level (HL7)
 
+## Translate, Don't Correct
+
+A map, script, or Data Process step may change an EDI document's format and structure. It must not silently change business values: amounts, quantities, prices, parties, item/PO/invoice numbers, dates of record. Each booked entry must trace back to what the partner sent. Record-keeping rules (e.g. US IRS Rev. Proc. 98-25) require that audit trail. The obligation sits with the customer, who should confirm it with their own tax and audit advisors.
+
+**Test:** would the partner's copy and the customer's copy show the same business values? If not, it is a correction.
+
+| Translation (allowed) | Correction (not allowed) |
+|---|---|
+| Date/number formats, implied decimals | Overwriting a price, quantity, tax, or total |
+| Code translation through a documented Cross Reference Table | Replacing an item, PO, or ship-to number with a guessed value |
+| Loop restructuring with no value lost or invented | Defaulting a business field the partner left empty or invalid |
+| Enrichment from customer-owned master data | Dropping lines, charges, or allowances |
+| Envelope and control fields on documents Boomi generates (ISA/GS/ST control numbers, sender/receiver IDs, counts and totals from the lines Boomi built) | Recalculating inbound totals and discarding the partner's figures |
+
+**Reject to the source instead:**
+- Profile validation failures are reported in the auto-generated acknowledgment: X12 997 `AK5*E`, 999 `IK5*E`, or EDIFACT CONTRL with UCS/UCD error segments. Under default routing, those documents still arrive on the Documents path; check for them before booking (see `steps/trading_partner_steps.md` § X12 Inbound Failure Classes for X12; for EDIFACT, route invalid documents to the Errors path).
+- A business-rule failure found after the Trading Partner Start is not reflected in the auto-generated 997: a profile-valid document that fails a downstream Decision still gets `AK5*A`. Detect it with a Business Rules or Decision step, and send an application-level rejection, such as an 824 Application Advice (EDIFACT APERAK) or a reject-status 855, that names the field and the problem.
+- Route each rejection to the customer's EDI or AP team (email, ticket, or dashboard) with the partner, document number, field, and problem, so they can contact the partner.
+- When building or testing, do not work around a failure caused by the document's content, and do not edit a payload by hand and reprocess it as the original. Treat it as a genuine failure and report it to the operator.
+- The partner's corrected resend arrives as a new transaction with its own control numbers. Design for idempotency and newest-wins so it replaces the bad one instead of creating a duplicate.
+
+**An adjustment is acceptable only when** a named business owner has approved it in writing, it is documented in the map spec, both the original and the adjusted values are kept and linked to the source identifiers, and the adjustment is reported so the partner can be told and the difference reconciled. If any is missing, it is a correction: reject the document.
+
+**When asked to fix a value inside Boomi,** explain that the customer's books would no longer match the partner's document, offer the reject path, and leave the decision with the business owner. Do not refuse to discuss it, and do not apply the change quietly.
+
+**Boomi is not the system of record.** Process Reporting keeps logs for 30 days by default. The customer's ERP or archive must hold transaction detail for the retention period. Carry ISA13/GS06/ST02 and the document number through to ERP reference fields. Tracked fields make them searchable in Boomi within the retention window (see `components/trading_partner_component.md` § DocumentTypes and Tracked Fields).
+
+**Before go-live,** review every map and script for business fields that are hard-coded, defaulted, recalculated, or overridden. Justify each under the adjustment conditions or remove it. Map specs, field definitions, and code meanings are part of the customer's audit evidence; keep them in the solution documentation.
+
 ## B2B Communication Connectors
 
 Boomi provides specialized connectors for B2B communication protocols.
@@ -276,8 +306,8 @@ Common correspondences when a process bridges X12 and EDIFACT partners:
 | 820 | REMADV | Remittance advice |
 | 832 | PRICAT | Price / sales catalog |
 | 830 | DELFOR | Delivery forecast / schedule |
-| 997 | APERAK | Functional / application acknowledgment |
-| TA1 | CONTRL | Interchange / syntax acknowledgment |
+| 997 / TA1 | CONTRL | Syntax / interchange acknowledgment |
+| 824 | APERAK | Application advice / error |
 
 ## EDIFACT Connector Record API Fields
 

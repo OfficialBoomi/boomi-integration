@@ -758,6 +758,29 @@ assert_no_password_token() {
   exit 1
 }
 
+# Certificate components (type="certificate" X.509, type="certificate.pgp" PGP).
+# Usage: is_certificate_component <file>
+is_certificate_component() {
+  local root
+  root="$(tr '\r\n' '  ' < "$1" 2>/dev/null | grep -oE '<([A-Za-z0-9]+:)?Component[[:space:]][^>]*>' || true)"
+  root="${root%%$'\n'*}"
+  printf '%s' "$root" | grep -qE '[[:space:]]type="certificate(\.pgp)?"'
+}
+
+# Refuse to create or push a certificate component (no override).
+# Usage: assert_not_certificate <file>
+assert_not_certificate() {
+  is_certificate_component "$1" || return 0
+  echo "ERROR: refusing to write a certificate component (type=\"certificate\" or \"certificate.pgp\")." >&2
+  echo "Creating one passes key material and a passphrase through the agent. A pulled certificate holds" >&2
+  echo "placeholder key data, not the key: pushing a PGP certificate succeeds and then fails at run time;" >&2
+  echo "the platform rejects an X.509 push." >&2
+  echo "Fix: have the user create or import the certificate in the Boomi GUI (to repair a damaged PGP" >&2
+  echo "certificate, restore a prior version from Revision History and redeploy), then reference it by" >&2
+  echo "component ID. See references/components/certificate_component.md." >&2
+  exit 1
+}
+
 # --- Sync state ---
 
 # Resolve sync state filename from a component file path

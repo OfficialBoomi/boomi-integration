@@ -224,6 +224,10 @@ For delimited files:
 - `textqualifierdouble` - Double quote (")
 - `textqualifiersingle` - Single quote (')
 
+### Column Headers (useColumnHeaders)
+- On a delimited profile used as map output, `useColumnHeaders="true"` writes the header row at the top of **each output document**, not once per execution. N documents produce N header rows.
+- With `useColumnHeaders="false"` no header row is written.
+
 ### Data Types
 - `character` - Text/string data
 - `number` - Numeric values

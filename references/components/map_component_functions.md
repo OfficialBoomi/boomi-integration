@@ -386,6 +386,16 @@ See map_component.md "Datetime Field Mapping" section for complete decision matr
 
 **Output format**: the Boomi internal datetime format `yyyyMMdd HHmmss.SSS` (e.g. `20260721 083015.994`) — note the milliseconds. To reformat, feed the result to a Date Format function with `yyyyMMdd HHmmss.SSS` as the Input Mask; since one function must never feed another inside a plain map, do the chaining inside a User-Defined Function (see `user_defined_function_component.md`).
 
+#### Date Offset by Composition
+
+Year offsets are built in a User-Defined Function: extract the part with Date Format, add with Math Add, reassemble with String Concat.
+
+Year offset: Get Current Date → Date Format (`yyyy`) → Math Add (N) → String Concat with a second Date Format of the same date (`MMdd`).
+
+Only the extracted part is arithmetic; the rest is carried as text. A 29 February offset into a non-leap year yields a nonexistent date, with no error and no clamping to the last valid day.
+
+Math Add drops leading zeros, even when adding 0. A day or month below 10 comes back as one digit, so the reassembled string is short. The year part is unaffected.
+
 ### Language
 
 Alphabet and character transliteration.

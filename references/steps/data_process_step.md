@@ -11,6 +11,7 @@
 - Combine Documents
 - Base64 Encode/Decode
 - Zip/Unzip
+- PGP Encrypt / Decrypt
 - Chaining Operations
 - Available Data Process Type Reference
 - Important Notes
@@ -339,6 +340,25 @@ Compress documents into ZIP archive.
 
 Empty configuration element required.
 
+## PGP Encrypt / Decrypt (Process Types 2, 3)
+
+Certificates are referenced by component ID; see `references/components/certificate_component.md`.
+
+```xml
+<step index="1" key="1" name="PGP Encrypt" processtype="2">
+  <dataprocesspgpencrypt clearSign="false" connectorType="" encryptalias="{RECIPIENT_CERT_ID}" signalias="{SIGNING_CERT_ID}" queuesecurity="signed_encrypted"/>
+</step>
+<step index="1" key="1" name="PGP Decrypt" processtype="3">
+  <dataprocesspgpdecrypt connectorType="" decryptalias="{PRIVATE_CERT_ID}" signalias="{SIGNER_CERT_ID}" enforceStrictSigned="true"/>
+</step>
+```
+
+- `queuesecurity` is `encrypted`, `signed`, or `signed_encrypted`. `encryptalias` is required when encrypting; the recipient may be a public or private PGP certificate.
+- Decrypt needs the private certificate matching the key the data was encrypted to; any other private certificate fails.
+- The child element decides what the step does; set `processtype` to match (2 for `dataprocesspgpencrypt`, 3 for `dataprocesspgpdecrypt`).
+- On Decrypt, `enforceStrictSigned="true"` rejects unsigned input; `"false"` accepts it.
+- Push and deploy accept a missing `encryptalias` and a wrong decrypt certificate. They fail only at run time (`IllegalStateException: PGP encryption requires a encryption alias`; `failed to decrypt; Caused by: secret key for message not found.`), so deploy and run, logging the document with a Notify shape (`{1}`).
+
 ## Chaining Operations
 
 Multiple operations execute in sequence based on index values:
@@ -368,6 +388,8 @@ The step includes other available operations that we've left out of scope on thi
 | Type | Operation | Configuration Element |
 |------|-----------|----------------------|
 | 1 | Search/Replace | `<dataprocessreplace>` |
+| 2 | PGP Encrypt | `<dataprocesspgpencrypt>` - See PGP Encrypt / Decrypt above |
+| 3 | PGP Decrypt | `<dataprocesspgpdecrypt>` - See PGP Encrypt / Decrypt above |
 | 4 | Zip | `<dataprocesszip>` |
 | 5 | Unzip | `<dataprocessunzip>` |
 | 6 | Base64 Encode | None |

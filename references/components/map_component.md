@@ -21,6 +21,8 @@
 ## Purpose
 Maps transform documents from one profile structure to another. They are the primary data transformation mechanism in Boomi, handling field-to-field mappings between different data formats.
 
+**On EDI maps,** reformat business values (amounts, quantities, prices, parties, item/PO numbers) but never change them by Default, calculation, or script override. Code translation through a documented Cross Reference Table is translation, not a change. See `platform_entities/edi_b2b.md` § Translate, Don't Correct.
+
 ## Key Concepts
 
 ### Profile Dependency
