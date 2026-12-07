@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.0.116
+
+- Document integer, boolean, and customproperties field types for custom connector operation components
+- Document that an operation field `type` must match the descriptor
+
+
+## 1.0.115
+
+- Fix `boomi-component-pull.sh`: a missing `--target-path` ending in `/` is created as a folder and the component written inside it
+- Fix `boomi-component-pull.sh`: `--version` with a folder `--target-path` saves `<Name>_v<N>.xml` instead of overwriting `<Name>.xml`
+- Point connector development to `boomi-connectordev` when available (`SKILL.md` Peripheral Skills, custom connector step)
+
+
+## 1.0.114
+
+- Deploy pulled components without Branch API access
+
+
+## 1.0.113
+
+- Update README disclaimer and move Feedback & Issues section to the top
+
+
 ## 1.0.112
 
 - Add certificate component reference material

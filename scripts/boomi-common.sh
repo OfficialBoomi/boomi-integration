@@ -463,7 +463,7 @@ resolve_branch_id() {
     -d "{\"QueryFilter\":{\"expression\":{\"operator\":\"EQUALS\",\"property\":\"name\",\"argument\":[\"${input}\"]}}}"
 
   if [[ "$RESPONSE_CODE" != "200" ]]; then
-    echo "ERROR: Branch query failed (HTTP ${RESPONSE_CODE})" >&2
+    echo "ERROR: Branch query failed (HTTP ${RESPONSE_CODE}): ${RESPONSE_BODY}" >&2
     return 1
   fi
 
@@ -477,6 +477,7 @@ resolve_branch_id() {
 }
 
 # Resolve a branch ID to a human-readable branch name.
+# Returns 2 when the query is answered with HTTP 400, 1 on any other failure.
 # If input does NOT look like a base64 branch ID, pass through (already a name).
 resolve_branch_name() {
   local input="$1"
@@ -490,7 +491,8 @@ resolve_branch_name() {
     -d "{\"QueryFilter\":{\"expression\":{\"operator\":\"EQUALS\",\"property\":\"id\",\"argument\":[\"${input}\"]}}}"
 
   if [[ "$RESPONSE_CODE" != "200" ]]; then
-    echo "ERROR: Branch query failed (HTTP ${RESPONSE_CODE})" >&2
+    echo "ERROR: Branch query failed (HTTP ${RESPONSE_CODE}): ${RESPONSE_BODY}" >&2
+    [[ "$RESPONSE_CODE" == "400" ]] && return 2
     return 1
   fi
 

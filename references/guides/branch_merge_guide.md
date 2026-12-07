@@ -80,7 +80,7 @@ A branch's component namespace is extensible: new components can be added via cr
 
 The deploy tool uses a two-step pattern internally: it creates a PackagedComponent first, then deploys by `packageId`. This ensures the correct branch version is deployed.
 
-The attribute it reads from the carrier XML is **`branchId`**, not `branchName` — a `branchName` attribute alone is ignored, and the deploy silently falls through to the account default branch. It resolves that `branchId` to a branch name for the PackagedComponent request, falling back to sync state, and omitting the branch entirely if neither is present.
+The attribute it reads from the carrier XML is **`branchId`**, not `branchName` — a `branchName` attribute alone is ignored, and the deploy silently falls through to the account default branch. It resolves that `branchId` (falling back to sync state) to a branch name through the Branch API for the PackagedComponent request, and omits the branch entirely if neither is present. When the Branch API answers the query with HTTP 400 (accounts without Branch & Merge), and the XML carries a `branchId`, it uses the root element's `branchName`, which a pulled file carries beside `branchId`. Any other failure stops the deploy.
 
 Deploying from a branch needs no merge to main — the package carries the branch's version, and that version goes to the environment.
 

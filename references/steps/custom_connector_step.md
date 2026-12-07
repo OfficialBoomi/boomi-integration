@@ -100,7 +100,7 @@ Where the connector descriptor declares `<operation types="EXECUTE">` with no `c
 
 ## Workflow Considerations
 
-- **Connector Development is out of scope.** This skill configures and uses a connector that already exists — building or publishing one with the Java Connector SDK is separate work. Do not start it on your own initiative; if a process needs a connector that has not been built, say so and let the user decide.
+- **Connector development belongs to a different skill.** This skill configures and uses a connector that already exists. Building, modifying, or publishing one with the Java Connector SDK is the job of the `boomi-connectordev` skill (`bc-connectordev` plugin) — when that skill is available and the user asks for connector work, hand it off there. Either way, do not start connector development the user did not ask for; if a process needs a connector that has not been built, say so and let the user decide.
 - **Connection/Operation Setup**: Two paths, decided by whether the connector's `connector-descriptor.xml` is at hand:
   - **Descriptor available**: Build connection/operation components programmatically — it declares the connection field ids, operation types, custom type ids, and operation field ids the components must name
   - **Descriptor unavailable**: Configure in the Boomi platform UI first, then pull locally for use. Do not infer the ids from another connector's pulled component

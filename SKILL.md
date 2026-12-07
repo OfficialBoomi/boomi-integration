@@ -25,6 +25,8 @@ If you attempt to call into the Boomi platform and get an auth error - stop and 
 ## Peripheral Skills
 If the `boomi-marketplace` skill is available, it can search a portfolio of Boomi design patterns, use cases, and reusable assets. Before hand-building a process, consider offering it. With the user's approval you may import assets for reference or as reusable templates.
 
+If the `boomi-connectordev` skill is available, it owns building, modifying, and publishing custom connectors with the Java Connector SDK. This skill configures and uses connectors that already exist.
+
 ## Documentation Architecture
 
 **SKILL.md is the navigation hub**: This file contains file references and routing guidance. Other documentation files contain minimal cross-references by design - this prevents deep hierarchical dependencies (which causes skimming at lower levels) and keeps navigation centralized.
@@ -150,7 +152,7 @@ Default to local `references/` — curated for this skill. Beyond it, don't answ
 │   │   ├── boomi_for_sap_connector_operation_component.md # Use when: defining SAP object queries with filters and field selection, working with Core-exposed services
 │   │   ├── datahub_connector_operation_component.md # subType: "officialboomi-X3979C-boomid-prod" — Boomi Data Hub (MDM). Use when: reading/writing golden records or quarantine entries - operation selected by customOperationType, never a legacy action="UPSERT". NOT the legacy Master Data Hub connector. Paired connection: bootstrap via the boomi-datahub skill, not the UI.
 │   │   ├── custom_connector_connection_component.md # Use when: creating connections for custom SDK connectors - connector type format, GenericConnectionConfig structure
-│   │   ├── custom_connector_operation_component.md # Use when: creating operations for custom SDK connectors - subType selects the connector build, operationType/customOperationType contract, per-document field overrides. Not the REST operation template
+│   │   ├── custom_connector_operation_component.md # Use when: creating operations for custom SDK connectors - subType selects the connector build, operationType/customOperationType contract, integer/boolean/customproperties field types, per-document field overrides. Not the REST operation template
 │   │   ├── diskv2_connection_component.md       # connectorType: "disk-sdk". Use when: creating Disk V2 connections - local/network file system access, directory configuration, cloud runtime restrictions
 │   │   ├── diskv2_connector_operation_component.md # Use when: defining Disk V2 operations - file CREATE/UPSERT/GET/QUERY/LIST/DELETE/LISTEN, filters, actionIfFileExists, directory overrides
 │   │   ├── mft_v2_connection_component.md      # connectorType: "officialboomi-X3979C-manage-prod" — Boomi Managed File Transfer. Use when: creating MFT connections - OAuth 2.0 client credentials from a Boomi MFT Connector endpoint

@@ -21,9 +21,12 @@ Options:
 Output: after packaging, prints the packaged component count and ids. A failed
 manifest read warns and the deploy continues.
 
-Branch: taken from the XML's branchId, then sync state. Neither present sends no
-branch identifier, which resolves to the account default branch. Deploying from a
-branch needs no merge to main.
+Branch: taken from the XML's branchId, then sync state, and resolved to a name
+through the Branch API. If that query is answered with HTTP 400 (no Branch API
+access), the root element's branchName is used when the XML carries a branchId;
+any other failure stops the deploy. Neither present sends no branch identifier,
+which resolves to the account default branch. Deploying from a branch needs no
+merge to main.
 
 Side effects: writes to the platform. The deploy REPLACES any existing deployment
 of this process in the target environment, on every branch including main.
@@ -181,10 +184,22 @@ package_version="deploy-$(date +%s)"
 # Resolve branch ID to human-readable name for PackagedComponent (which requires branchName, not branchId)
 branch_name=""
 if [[ -n "$effective_branch" ]]; then
-  branch_name=$(resolve_branch_name "$effective_branch") || {
-    echo "ERROR: Could not resolve branch name for '${effective_branch}'" >&2
-    exit 1
-  }
+  branch_rc=0
+  branch_out=$(resolve_branch_name "$effective_branch") || branch_rc=$?
+  if (( branch_rc == 0 )); then
+    branch_name="$branch_out"
+  else
+    # No Branch API access (HTTP 400): use branchName from the XML.
+    if (( branch_rc == 2 )) && [[ -n "$xml_branch" ]]; then
+      branch_name=$(tr '\n' ' ' < "$FILE_PATH" \
+        | { grep -o '<[a-zA-Z]*:\{0,1\}Component [^>]*>' || true; } | head -1 | xml_attr branchName)
+    fi
+    if [[ -z "$branch_name" ]]; then
+      echo "ERROR: Could not resolve branch name for '${effective_branch}'" >&2
+      exit 1
+    fi
+    echo "WARNING: Branch API rejected the branch query (HTTP 400); using branchName '${branch_name}' from ${FILE_PATH}" >&2
+  fi
   echo "Packaging '${COMPONENT_NAME}' (${component_id}) from branch ${branch_name}"
 else
   echo "Packaging '${COMPONENT_NAME}' (${component_id}) from the account default branch"

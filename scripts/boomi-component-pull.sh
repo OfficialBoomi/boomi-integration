@@ -18,7 +18,10 @@ Options:
                          the account default branch (main unless the account sets
                          another). The saved XML's branchId is aligned to it.
   --version <N>          Pull a specific historical version, saved as <Name>_v<N>.xml
-  --target-path <path>   Override the destination path
+  --target-path <path>   Override the destination. An existing directory, or a
+                         path ending in /, gets <Name>.xml (or <Name>_v<N>.xml)
+                         inside it, created if missing; any other path is the
+                         file itself.
 
 Side effects: writes under active-development/ and updates sync state.
 On "ComponentId is invalid", queries ComponentMetadata and prints a DIAGNOSIS line.
@@ -105,30 +108,24 @@ component_type=$(awk 'match($0, /type="[^"]*"/) { print substr($0, RSTART+6, RLE
 echo "Retrieved: '${component_name}' (type: ${component_type})"
 
 # --- Determine target path ---
-if [[ -n "$TARGET_PATH" ]]; then
-  if [[ -d "$TARGET_PATH" ]]; then
-    # Target is a directory — auto-generate filename inside it
-    safe_name=$(echo "$component_name" | tr '<>:"/\\|?*' '_' | sed 's/^[. ]*//;s/[. ]*$//')
-    [[ -z "$safe_name" ]] && safe_name="unnamed_component"
-    file_path="${TARGET_PATH%/}/${safe_name}.xml"
-  else
-    file_path="$TARGET_PATH"
-  fi
+# Version-aware filename to avoid overwriting the current version file
+safe_name=$(echo "$component_name" | tr '<>:"/\\|?*' '_' | sed 's/^[. ]*//;s/[. ]*$//')
+[[ -z "$safe_name" ]] && safe_name="unnamed_component"
+if [[ -n "$VERSION" ]]; then
+  file_name="${safe_name}_v${VERSION}.xml"
 else
+  file_name="${safe_name}.xml"
+fi
+
+if [[ -z "$TARGET_PATH" ]]; then
   # Folder name is the platform's lowercase component-type identifier (e.g. process/, transform.map/, profile.json/)
   type_lower=$(echo "$component_type" | tr '[:upper:]' '[:lower:]')
-  local_dir="active-development/${type_lower}"
-  mkdir -p "$local_dir"
-
-  # Sanitize filename
-  safe_name=$(echo "$component_name" | tr '<>:"/\\|?*' '_' | sed 's/^[. ]*//;s/[. ]*$//')
-  [[ -z "$safe_name" ]] && safe_name="unnamed_component"
-  # Version-aware filename to avoid overwriting the current version file
-  if [[ -n "$VERSION" ]]; then
-    file_path="${local_dir}/${safe_name}_v${VERSION}.xml"
-  else
-    file_path="${local_dir}/${safe_name}.xml"
-  fi
+  file_path="active-development/${type_lower}/${file_name}"
+elif [[ -d "$TARGET_PATH" || "$TARGET_PATH" == */ ]]; then
+  # Directory target (existing, or new with trailing slash)
+  file_path="${TARGET_PATH%/}/${file_name}"
+else
+  file_path="$TARGET_PATH"
 fi
 
 # --- Write file (temp file → final path) ---
